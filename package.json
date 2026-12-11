@@ -25,6 +25,7 @@
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "test": "npm run test -w server && npm run test -w web",
     "ci": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build",
+    "ci:quiet": "eslint . --quiet && prettier --check . --log-level warn && npm run -s typecheck && npm run -s test -w server -- --reporter=dot && npm run -s test -w web -- --reporter=dot && npm run -s build -w server && npm run -s build -w web -- --logLevel warn",
     "prepare": "husky || true",
     "dev:mock": "concurrently -n server,web -c cyan,magenta \"npm:dev:mock -w server\" \"npm:dev -w web\""
   },
