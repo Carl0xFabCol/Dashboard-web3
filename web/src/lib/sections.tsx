@@ -7,20 +7,18 @@ import {
   GitCompareArrows,
   Layers,
   Trophy,
-  Waves,
   type LucideIcon,
 } from 'lucide-react';
 import { HyperChainsCard, HyperliquidCard } from '../components/HyperSections';
+import { CexDexCard, ExchangeRankingCard, VenuesCard } from '../components/ExchangeSections';
 import { ChainActivityCard, EtfCard, ProtocolsCard } from '../components/DefiSections';
 import {
   ChainsCard,
-  CexRankingCard,
   ContractsCard,
   FlowsCard,
   L2Card,
   OnchainTransfersCard,
   SentimentCard,
-  VenuesCard,
 } from '../components/Sections';
 import type { Health } from './types';
 
@@ -41,23 +39,13 @@ export const SECTIONS: {
       return t('Exchanges');
     },
     get desc() {
-      return t('Volumen spot y de futuros, interés abierto y funding por exchange.');
+      return t(
+        'Exchanges centralizados (CEX) y descentralizados (DEX) lado a lado: volumen spot y de perpetuos, interés abierto y funding. Incluye Hyperliquid en detalle.',
+      );
     },
     icon: ArrowLeftRight,
-    cards: [VenuesCard, CexRankingCard],
-    datasets: ['venues', 'cex-aggregate'],
-  },
-  {
-    id: 'hyperliquid',
-    get title() {
-      return t('Hyperliquid');
-    },
-    get desc() {
-      return t('HyperCore, HyperEVM y la L2 Elysium.');
-    },
-    icon: Waves,
-    cards: [HyperliquidCard, HyperChainsCard],
-    datasets: ['hyperliquid', 'hyper-chains'],
+    cards: [VenuesCard, CexDexCard, ExchangeRankingCard, HyperliquidCard, HyperChainsCard],
+    datasets: ['venues', 'cex-aggregate', 'hyperliquid', 'hyper-chains'],
   },
   {
     id: 'flujos',

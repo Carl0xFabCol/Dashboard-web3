@@ -1,174 +1,23 @@
 import { locale, t } from '../lib/i18n';
 import { useState } from 'react';
-import {
-  ArrowLeftRight,
-  Blocks,
-  Boxes,
-  CandlestickChart,
-  Coins,
-  Gauge as GaugeIcon,
-  Layers,
-  Network,
-  Zap,
-} from 'lucide-react';
+import { Blocks, Boxes, Coins, Gauge as GaugeIcon, Layers, Network, Zap } from 'lucide-react';
 import type {
-  CexAggregateData,
   ChainsData,
   ContractsRow,
   Health,
   L2Row,
   MarketData,
   NetworkFlowsData,
-  VenuesData,
 } from '../lib/types';
 import { num, pct, usd } from '../lib/format';
 import { colorFor, SERIES } from '../lib/status';
 import { DatasetCard } from './DatasetCard';
-import { ColoredHBars, FlowsChart, Gauge, GroupedBars, HBars } from './charts';
+import { ColoredHBars, FlowsChart, Gauge, HBars } from './charts';
 import { LineSpark } from './Sparkline';
 
 interface P {
   health: Health | null;
   now: number;
-}
-
-// ---------------------------------------------------------------- Exchanges
-
-export function VenuesCard({ health, now }: P) {
-  return (
-    <DatasetCard<VenuesData>
-      dataset="venues"
-      title={t('Volumen 24 h por exchange: spot vs futuros')}
-      subtitle={t(
-        'Datos directos de las APIs públicas de Binance, Bybit, OKX y Hyperliquid. Spot: pares contra stablecoins. Futuros: perpetuos.',
-      )}
-      icon={<CandlestickChart size={16} />}
-      health={health}
-      now={now}
-      className="xl:col-span-2"
-    >
-      {(d) => (
-        <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-          <GroupedBars
-            data={d.venues.map((v) => ({
-              venue: v.venue,
-              spot: v.spotVolumeUsd,
-              futures: v.futuresVolumeUsd,
-              oi: v.openInterestUsd,
-            }))}
-            labelKey="venue"
-            series={[
-              { key: 'spot', name: t('Spot 24 h'), color: SERIES[0] },
-              { key: 'futures', name: t('Futuros 24 h'), color: SERIES[6] },
-              { key: 'oi', name: t('Interés abierto'), color: SERIES[2] },
-            ]}
-          />
-          <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
-              <caption className="mb-2 text-left text-[12px] text-ink-3">
-                {t('Funding actual (equivalente 8 h; Hyperliquid paga cada hora)')}
-              </caption>
-              <thead className="text-ink-3">
-                <tr>
-                  <th className="py-1 text-left font-normal">{t('Exchange')}</th>
-                  {(['BTC', 'ETH', 'SOL'] as const).map((a) => (
-                    <th key={a} className="py-1 text-right font-normal">
-                      {a}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {d.venues.map((v) => (
-                  <tr key={v.venue} className="border-t border-line/60">
-                    <td className="py-1.5">
-                      <span
-                        className="mr-1.5 inline-block h-2 w-2 rounded-sm"
-                        style={{ background: colorFor(v.venue) }}
-                      />
-                      {v.venue}
-                    </td>
-                    {(['BTC', 'ETH', 'SOL'] as const).map((a) => {
-                      const f = v.funding[a];
-                      return (
-                        <td
-                          key={a}
-                          className={`num py-1.5 text-right ${f === undefined ? 'text-ink-3' : f >= 0 ? 'text-good' : 'text-critical'}`}
-                        >
-                          {f === undefined || !Number.isFinite(f) ? '—' : pct(f * 100, 4)}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="mt-4 text-[12px] text-ink-3">
-              {t('Mayores movimientos en Binance (vol. > $5M)')}
-            </div>
-            <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
-              {d.movers.slice(0, 8).map((m) => (
-                <li key={m.symbol} className="flex justify-between">
-                  <span className="text-ink-2">{m.symbol.replace(/USDT$/, '')}</span>
-                  <span className={`num ${m.changePct >= 0 ? 'text-good' : 'text-critical'}`}>
-                    {pct(m.changePct, 1)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-    </DatasetCard>
-  );
-}
-
-export function CexRankingCard({ health, now }: P) {
-  const [tab, setTab] = useState<'spot' | 'deriv'>('spot');
-  return (
-    <DatasetCard<CexAggregateData>
-      dataset="cex-aggregate"
-      title={t('Ranking de exchanges')}
-      subtitle={t('Volumen 24 h normalizado a USD con el precio de BTC (CoinGecko).')}
-      icon={<ArrowLeftRight size={16} />}
-      health={health}
-      now={now}
-    >
-      {(d) => (
-        <>
-          <div role="tablist" className="seg mb-3">
-            {(
-              [
-                ['spot', 'Spot'],
-                ['deriv', t('Derivados')],
-              ] as const
-            ).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
-                {l}
-              </button>
-            ))}
-          </div>
-          {tab === 'spot' ? (
-            <HBars
-              data={d.spot.slice(0, 12)}
-              valueKey="volumeUsd"
-              labelKey="name"
-              name={t('Volumen spot 24 h')}
-              color={SERIES[0]}
-            />
-          ) : (
-            <HBars
-              data={d.derivatives.slice(0, 12)}
-              valueKey="openInterestUsd"
-              labelKey="name"
-              name={t('Interés abierto')}
-              color={SERIES[2]}
-            />
-          )}
-        </>
-      )}
-    </DatasetCard>
-  );
 }
 
 // ---------------------------------------------------------------- Flujos

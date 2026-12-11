@@ -93,24 +93,36 @@ export interface MarketData {
   ethGas: { safe: number; propose: number; fast: number; baseFee: number } | null;
 }
 
+export type VenueKind = 'cex' | 'dex';
 export interface ExchangeRow {
   id: string;
   name: string;
   image: string | null;
+  kind: VenueKind;
   volumeUsd: number;
   trustScore?: number | null;
   openInterestUsd?: number | null;
   perpetualPairs?: number | null;
+  change1d?: number | null;
 }
 export interface CexAggregateData {
   btcUsd: number;
   spot: ExchangeRow[];
   derivatives: ExchangeRow[];
-  totals: { spotVolumeUsd: number; derivativesVolumeUsd: number; openInterestUsd: number };
+  dexSpot: ExchangeRow[];
+  dexOpenInterest: ExchangeRow[];
+  totals: {
+    spotVolumeUsd: number;
+    derivativesVolumeUsd: number;
+    openInterestUsd: number;
+    cex: { spotUsd: number; perpsUsd: number; openInterestUsd: number };
+    dex: { spotUsd: number | null; perpsUsd: number; openInterestUsd: number | null };
+  };
 }
 
 export interface VenueRow {
   venue: string;
+  kind: VenueKind;
   spotVolumeUsd: number | null;
   futuresVolumeUsd: number | null;
   openInterestUsd: number | null;

@@ -86,6 +86,10 @@ const ENTITY_COLOR: Record<string, string> = {
   Bybit: SERIES[1],
   OKX: SERIES[0],
   Hyperliquid: SERIES[2],
+  dYdX: SERIES[6],
+  Aster: SERIES[4],
+  Lighter: SERIES[5],
+  Variational: SERIES[7],
   HyperEVM: SERIES[2],
   Elysium: SERIES[6],
   btc: SERIES[1],
@@ -93,3 +97,6 @@ const ENTITY_COLOR: Record<string, string> = {
 };
 export const colorFor = (key: string, fallbackIndex = 0) =>
   ENTITY_COLOR[key] ?? SERIES[fallbackIndex % SERIES.length];
+
+/** Color fijo por tipo de exchange: centralizado (CEX) o descentralizado (DEX). */
+export const KIND_COLOR = { cex: SERIES[0], dex: SERIES[2] } as const;
