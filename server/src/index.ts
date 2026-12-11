@@ -27,7 +27,15 @@ const missing = [
 ].filter(Boolean);
 if (missing.length) app.log.warn(`Claves sin configurar: ${missing.join(', ')}. Ver .env.example`);
 
+if (config.hostForced)
+  app.log.warn(
+    `HOST=${config.hostForced} no es accesible desde fuera en Railway: se usa 0.0.0.0. Borra la variable HOST en Railway.`,
+  );
 await app.listen({ port: config.PORT, host: config.HOST });
+if (config.RAILWAY_ENVIRONMENT)
+  app.log.info(
+    `Railway: escuchando en el puerto ${config.PORT}. El dominio público (Settings → Networking) debe apuntar a ese puerto.`,
+  );
 scheduler.start();
 const saver = setInterval(() => void persistence.save(scheduler, metrics).catch(() => {}), 60_000);
 

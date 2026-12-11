@@ -23,9 +23,11 @@ const schema = z.object({
   AUTH_USERNAME_DOMAIN: z.preprocess(emptyToUndefined, z.string().optional()),
   MOCK_APIS: z.preprocess((v) => v === 'true' || v === '1', z.boolean()).default(false),
   NODE_ENV: z.string().default('development'),
+  // Railway la define sola en sus contenedores; sirve para detectar que estamos allí.
+  RAILWAY_ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 
-export type Config = z.infer<typeof schema>;
+export type Config = z.infer<typeof schema> & { hostForced?: string };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = schema.safeParse(env);
@@ -35,7 +37,21 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .join('\n');
     throw new Error(`Configuración inválida en .env:\n${issues}`);
   }
-  return parsed.data;
+  return withPlatformHost(parsed.data);
+}
+
+const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1']);
+
+/**
+ * En Railway (o en Docker con NODE_ENV=production) el proxy público solo llega al
+ * contenedor si el servidor escucha en todas las interfaces. Si se pegó el .env local
+ * (HOST=127.0.0.1) en las variables, la app arranca "bien" pero Railway responde
+ * "Application failed to respond". Aquí se corrige y se avisa en el log.
+ */
+function withPlatformHost(cfg: Config): Config {
+  const remote = Boolean(cfg.RAILWAY_ENVIRONMENT);
+  if (remote && LOOPBACK.has(cfg.HOST)) return { ...cfg, HOST: '0.0.0.0', hostForced: cfg.HOST };
+  return cfg;
 }
 
 export const config = loadConfig({

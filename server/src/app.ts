@@ -39,11 +39,15 @@ export function buildApp({ cfg, datasets, fetchImpl, staticDir }: AppDeps) {
   });
   void app.register(cors, { origin: true });
 
+  // Comprobación de vida para Railway: sin contraseña y sin datos.
+  app.get('/healthz', async () => ({ ok: true }));
+
   // Contraseña opcional (HTTP Basic) para publicarlo en internet: DASHBOARD_PASSWORD.
   if (cfg.DASHBOARD_PASSWORD) {
     const digest = (v: string) => createHash('sha256').update(v).digest();
     const expected = digest(cfg.DASHBOARD_PASSWORD);
     app.addHook('onRequest', async (req, reply) => {
+      if (req.url === '/healthz') return;
       const h = req.headers.authorization ?? '';
       const pass = h.startsWith('Basic ')
         ? Buffer.from(h.slice(6), 'base64').toString('utf8').split(':').slice(1).join(':')
