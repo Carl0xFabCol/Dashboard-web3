@@ -20,3 +20,23 @@ describe('API HTTP', () => {
     await app.close();
   });
 });
+
+describe('despliegue en Railway', () => {
+  it('/healthz responde sin contraseña aunque el resto la pida', async () => {
+    const cfg = {
+      ...loadConfig({ DASHBOARD_PASSWORD: 'secreto123' }),
+      LOG_LEVEL: 'silent' as const,
+    };
+    const { app } = buildApp({ cfg, datasets: [] });
+    expect((await app.inject({ method: 'GET', url: '/healthz' })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/api/health' })).statusCode).toBe(401);
+    await app.close();
+  });
+
+  it('en Railway corrige HOST=127.0.0.1 a 0.0.0.0', () => {
+    const cfg = loadConfig({ RAILWAY_ENVIRONMENT: 'production', HOST: '127.0.0.1' });
+    expect(cfg.HOST).toBe('0.0.0.0');
+    expect(cfg.hostForced).toBe('127.0.0.1');
+    expect(loadConfig({ HOST: '127.0.0.1' }).HOST).toBe('127.0.0.1');
+  });
+});
