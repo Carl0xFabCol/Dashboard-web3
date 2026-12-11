@@ -4,6 +4,8 @@ import {
   groupLlamaProtocols,
   isDexName,
   parseDydx,
+  parseLighterBooks,
+  parseVariational,
 } from '../src/datasets/exchanges.js';
 
 describe('CEX y DEX', () => {
@@ -13,6 +15,8 @@ describe('CEX y DEX', () => {
     expect(isDexName('uniswap_v3', 'Uniswap V3 (Ethereum)')).toBe(true);
     expect(isDexName('binance_futures', 'Binance (Futures)')).toBe(false);
     expect(isDexName('bybit', 'Bybit')).toBe(false);
+    expect(isDexName('variational_omni', 'Variational Omni')).toBe(true);
+    expect(isDexName('edgex', 'edgeX')).toBe(true);
     expect(isDexName('mexc', 'MEXC Global')).toBe(false);
   });
 
@@ -54,5 +58,42 @@ describe('CEX y DEX', () => {
     expect(d.markets).toBe(1);
     expect(d.fundingHourly.BTC).toBe(0.00001);
     expect(() => parseDydx({ markets: {} })).toThrow();
+  });
+});
+
+describe('Lighter y Variational', () => {
+  it('Lighter: suma volumen y OI en USD de los libros de perpetuos', () => {
+    const r = parseLighterBooks({
+      order_book_details: [
+        {
+          symbol: 'BTC',
+          last_trade_price: '100000',
+          daily_quote_token_volume: '2000',
+          open_interest: '2',
+        },
+        {
+          symbol: 'ETH',
+          last_trade_price: 3000,
+          daily_quote_token_volume: 1000,
+          open_interest: 10,
+        },
+      ],
+    });
+    expect(r.volumeUsd).toBe(3000);
+    expect(r.openInterestUsd).toBe(230_000);
+    expect(() => parseLighterBooks({})).toThrow();
+  });
+
+  it('Variational: OI de doble lado a la mitad y funding a 8 h', () => {
+    const r = parseVariational({
+      total_volume_24h: '500',
+      open_interest: '1000',
+      listings: [
+        { ticker: 'BTC', funding: { interval_seconds: 3600, last: { interval_rate: '0.0001' } } },
+      ],
+    });
+    expect(r.volumeUsd).toBe(500);
+    expect(r.openInterestUsd).toBe(500);
+    expect(r.funding8h.BTC).toBeCloseTo(0.0008);
   });
 });

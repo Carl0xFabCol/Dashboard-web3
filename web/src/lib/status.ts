@@ -88,6 +88,8 @@ const ENTITY_COLOR: Record<string, string> = {
   Hyperliquid: SERIES[2],
   dYdX: SERIES[6],
   Aster: SERIES[4],
+  Lighter: SERIES[5],
+  Variational: SERIES[7],
   HyperEVM: SERIES[2],
   Elysium: SERIES[6],
   btc: SERIES[1],

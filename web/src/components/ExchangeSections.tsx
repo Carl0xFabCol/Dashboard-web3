@@ -1,7 +1,15 @@
 import { t } from '../lib/i18n';
 import { useMemo, useState } from 'react';
 import { ArrowLeftRight, CandlestickChart, Scale } from 'lucide-react';
-import type { CexAggregateData, ExchangeRow, Health, VenueKind, VenuesData } from '../lib/types';
+import type {
+  CexAggregateData,
+  ExchangeRow,
+  Health,
+  VenueKind,
+  VenueRow,
+  VenuesData,
+} from '../lib/types';
+import { useDataset } from '../lib/api';
 import { pct, usd } from '../lib/format';
 import { colorFor, KIND_COLOR, SERIES } from '../lib/status';
 import { DatasetCard } from './DatasetCard';
@@ -301,18 +309,12 @@ function VenuesBody({
   filter: Filter;
   setFilter: (f: Filter) => void;
 }) {
-  // Primero los CEX y luego los DEX, cada grupo por volumen de perpetuos.
-  const venues = useMemo(
-    () =>
-      d.venues
-        .filter((v) => filter === 'all' || (v.kind ?? 'cex') === filter)
-        .sort(
-          (a, b) =>
-            (a.kind === b.kind ? 0 : a.kind === 'cex' ? -1 : 1) ||
-            (b.futuresVolumeUsd ?? 0) - (a.futuresVolumeUsd ?? 0),
-        ),
-    [d.venues, filter],
-  );
+  const agg = useDataset<CexAggregateData>('cex-aggregate').data?.data ?? null;
+  const [all, setAll] = useState(false);
+  const rows = useMemo(() => mergeVenues(d, agg), [d, agg]);
+  const filtered = rows.filter((v) => filter === 'all' || v.kind === filter);
+  const venues = all ? filtered : filtered.slice(0, 15);
+  const chart = filtered.slice(0, 10);
   const max = (k: 'spotVolumeUsd' | 'futuresVolumeUsd' | 'openInterestUsd') =>
     Math.max(0, ...venues.map((v) => v[k] ?? 0));
   const mSpot = max('spotVolumeUsd');
@@ -324,7 +326,7 @@ function VenuesBody({
         <KindFilter value={filter} onChange={setFilter} />
       </div>
       <GroupedBars
-        data={venues.map((v) => ({
+        data={chart.map((v) => ({
           venue: v.venue,
           spot: v.spotVolumeUsd,
           futures: v.futuresVolumeUsd,
@@ -353,15 +355,25 @@ function VenuesBody({
             </tr>
           </thead>
           <tbody>
-            {venues.map((v) => (
-              <tr key={v.venue} className="border-t border-line/60">
+            {venues.map((v, i) => (
+              <tr key={v.venue + i} className="border-t border-line/60">
                 <td className="whitespace-nowrap py-2">
                   <span
                     className="mr-1.5 inline-block h-2 w-2 rounded-sm"
-                    style={{ background: colorFor(v.venue) }}
+                    style={{
+                      background: v.viaCoinGecko ? 'var(--color-ink-3)' : colorFor(v.venue, i),
+                    }}
                   />
                   <span className="font-medium">{v.venue}</span>
-                  <KindBadge kind={v.kind ?? 'cex'} />
+                  <KindBadge kind={v.kind} />
+                  {v.viaCoinGecko && (
+                    <span
+                      className="ml-1 text-[10px] text-ink-3"
+                      title={t('Volumen e interés abierto de CoinGecko; sin funding')}
+                    >
+                      CG
+                    </span>
+                  )}
                 </td>
                 <Cell v={v.spotVolumeUsd} max={mSpot} color={SERIES[0]} />
                 <Cell v={v.futuresVolumeUsd} max={mFut} color={SERIES[6]} />
@@ -382,9 +394,17 @@ function VenuesBody({
             ))}
           </tbody>
         </table>
+        {filtered.length > 15 && (
+          <button
+            className="mt-2 text-[12px] text-ink-2 underline-offset-2 hover:underline"
+            onClick={() => setAll((x) => !x)}
+          >
+            {all ? t('Ver menos') : t('Ver todos ({n})', { n: filtered.length })}
+          </button>
+        )}
         <p className="mt-2 text-[11px] text-ink-3">
           {t(
-            '— = el exchange no ofrece ese mercado o su API pública no lo da en una sola llamada (OI de Binance y Aster). Hyperliquid y dYdX pagan funding cada hora; se multiplica por 8.',
+            'Ordenados por volumen de perpetuos. Los marcados CG vienen del ranking de derivados de CoinGecko (sin funding ni spot). — = el exchange no ofrece ese mercado o su API pública no lo da en una sola llamada. Hyperliquid y dYdX pagan funding cada hora; se multiplica por 8.',
           )}
         </p>
       </div>
@@ -406,5 +426,32 @@ function VenuesBody({
         </>
       )}
     </>
+  );
+}
+
+type MergedVenue = VenueRow & { viaCoinGecko?: boolean };
+const norm = (n: string) => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Exchanges con API directa (con funding) más el resto de exchanges de derivados que
+ * lista CoinGecko, sin duplicar los que ya llegan directos. Ordenados por volumen de perpetuos.
+ */
+export function mergeVenues(d: VenuesData, agg: CexAggregateData | null): MergedVenue[] {
+  const direct: MergedVenue[] = d.venues.map((v) => ({ ...v, kind: v.kind ?? 'cex' }));
+  const known = direct.map((v) => norm(v.venue));
+  const extra: MergedVenue[] = (agg?.derivatives ?? [])
+    .filter((e) => e.volumeUsd > 0 && !known.some((k) => norm(e.name).startsWith(k)))
+    .map((e) => ({
+      venue: e.name.replace(/\s*\((futures|derivatives)\)$/i, '').replace(/\s+futures$/i, ''),
+      kind: e.kind,
+      spotVolumeUsd: null,
+      futuresVolumeUsd: e.volumeUsd,
+      openInterestUsd: e.openInterestUsd ?? null,
+      funding: {},
+      topSpot: [],
+      viaCoinGecko: true,
+    }));
+  return [...direct, ...extra].sort(
+    (a, b) => (b.futuresVolumeUsd ?? 0) - (a.futuresVolumeUsd ?? 0),
   );
 }

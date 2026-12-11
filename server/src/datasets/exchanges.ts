@@ -41,7 +41,7 @@ export interface CexAggregateData {
  * Se reconocen los DEX por nombre o id (lista conservadora; lo que no casa cuenta como CEX).
  */
 const DEX_PATTERN =
-  /\b(hyperliquid|dydx|aster|lighter|edgex|apex|gmx|drift|jupiter|paradex|vertex|bluefin|orderly|aevo|gains network|gtrade|vest|ostium|avantis|extended|grvt|uniswap|pancakeswap|raydium|orca|meteora|aerodrome|velodrome|curve|sushiswap|balancer|trader joe|camelot|ambient|fluid|dex)\b|swap\b/i;
+  /\b(hyperliquid|dydx|aster|lighter|edgex|apex|gmx|drift|jupiter|paradex|vertex|bluefin|orderly|aevo|variational|omni|pacifica|hibachi|ethereal|nado|standx|reya|kiloex|myx|zeta|helix|woofi|rabbitx|gains network|gtrade|vest|ostium|avantis|extended|grvt|uniswap|pancakeswap|raydium|orca|meteora|aerodrome|velodrome|curve|sushiswap|balancer|trader joe|camelot|ambient|fluid|dex)\b|swap\b/i;
 export const isDexName = (...names: (string | undefined | null)[]) =>
   names.some((n) => !!n && DEX_PATTERN.test(n));
 
@@ -180,7 +180,7 @@ const STABLE_QUOTES = ['USDT', 'USDC', 'FDUSD', 'USD'];
 const FUNDING_ASSETS = ['BTC', 'ETH', 'SOL'] as const;
 
 export interface VenueRow {
-  venue: 'Binance' | 'Bybit' | 'OKX' | 'Hyperliquid' | 'dYdX' | 'Aster';
+  venue: string;
   kind: VenueKind;
   spotVolumeUsd: number | null;
   futuresVolumeUsd: number | null;
@@ -214,7 +214,7 @@ export function aggregateBinanceSpot(tickers: any[]) {
 export const venuesDataset: DatasetDef<VenuesData> = {
   id: 'venues',
   title: 'Spot y perpetuos directos de CEX y DEX',
-  providers: ['binance', 'bybit', 'okx', 'hyperliquid', 'dydx', 'aster'],
+  providers: ['binance', 'bybit', 'okx', 'hyperliquid', 'dydx', 'aster', 'lighter', 'variational'],
   intervalMs: 2 * 60_000,
   async run(ctx) {
     const d = ctx.datasetId;
@@ -296,6 +296,26 @@ export const venuesDataset: DatasetDef<VenuesData> = {
         ctx.http.json<any[]>('aster', 'https://fapi.asterdex.com/fapi/v1/premiumIndex', {
           dataset: d,
         }),
+      lighterStats: () =>
+        ctx.http.json<any>('lighter', 'https://mainnet.zklighter.elliot.ai/api/v1/exchangeStats', {
+          dataset: d,
+        }),
+      lighterBooks: async () =>
+        parseLighterBooks(
+          await ctx.http.json(
+            'lighter',
+            'https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails?filter=perp',
+            { dataset: d, timeoutMs: 25_000 },
+          ),
+        ),
+      variational: async () =>
+        parseVariational(
+          await ctx.http.json(
+            'variational',
+            'https://omni-client-api.prod.ap-northeast-1.variational.io/metadata/v2/stats',
+            { dataset: d },
+          ),
+        ),
       okxFunding: async () => {
         const out: Record<string, number> = {};
         for (const a of FUNDING_ASSETS) {
@@ -443,6 +463,26 @@ export const venuesDataset: DatasetDef<VenuesData> = {
         funding: asterFunding,
         topSpot: [],
       },
+      {
+        venue: 'Lighter',
+        kind: 'dex',
+        spotVolumeUsd: null,
+        // exchangeStats da el volumen total; si falla, se suma el de los libros de perpetuos.
+        futuresVolumeUsd:
+          numOr(r.lighterStats?.daily_usd_volume) ?? r.lighterBooks?.volumeUsd ?? null,
+        openInterestUsd: r.lighterBooks?.openInterestUsd ?? null,
+        funding: {}, // Su API pública no da el funding por mercado en el mismo formato: se omite.
+        topSpot: [],
+      },
+      {
+        venue: 'Variational',
+        kind: 'dex',
+        spotVolumeUsd: null,
+        futuresVolumeUsd: r.variational?.volumeUsd ?? null,
+        openInterestUsd: r.variational?.openInterestUsd ?? null,
+        funding: r.variational?.funding8h ?? {},
+        topSpot: [],
+      },
     ];
 
     const movers = (bSpot?.rows ?? [])
@@ -472,5 +512,56 @@ export function parseDydx(resp: any) {
     ),
     markets: active.length,
     fundingHourly,
+  };
+}
+
+const numOr = (v: unknown) => {
+  const x = Number(v);
+  return v === null || v === undefined || v === '' || !Number.isFinite(x) ? null : x;
+};
+
+/** Lighter: libros de perpetuos con volumen diario en USD y OI en unidades del activo. */
+export function parseLighterBooks(resp: any) {
+  const books: any[] = resp?.order_book_details ?? resp?.orderBookDetails ?? [];
+  if (!Array.isArray(books) || !books.length)
+    throw new ApiError('lighter', 'parse', 'orderBookDetails sin mercados');
+  return {
+    volumeUsd: books.reduce((s, b) => s + (numOr(b.daily_quote_token_volume) ?? 0), 0),
+    openInterestUsd: books.reduce(
+      (s, b) => s + (numOr(b.open_interest) ?? 0) * (numOr(b.last_trade_price) ?? 0),
+      0,
+    ),
+    markets: books.length,
+  };
+}
+
+/**
+ * Variational Omni: `open_interest` global es de doble lado (largos + cortos), así que
+ * se divide entre 2 para compararlo con el resto. Funding normalizado a 8 h con su intervalo.
+ */
+export function parseVariational(resp: any) {
+  const listings: any[] = resp?.listings ?? [];
+  if (!resp || (!listings.length && resp.total_volume_24h === undefined))
+    throw new ApiError('variational', 'parse', 'stats sin mercados');
+  const funding8h: Record<string, number> = {};
+  for (const a of FUNDING_ASSETS) {
+    const l = listings.find((x) => String(x.ticker ?? x.underlying ?? '').toUpperCase() === a);
+    const rate = numOr(l?.funding?.last?.interval_rate ?? l?.funding_rate);
+    const secs = numOr(l?.funding?.interval_seconds) ?? 28_800;
+    if (rate !== null && secs > 0) funding8h[a] = (rate * 28_800) / secs;
+  }
+  const listOi = listings.reduce(
+    (s, l) =>
+      s +
+      (numOr(l?.open_interest?.long_open_interest) ?? 0) +
+      (numOr(l?.open_interest?.short_open_interest) ?? 0),
+    0,
+  );
+  const globalOi = numOr(resp.open_interest);
+  return {
+    volumeUsd:
+      numOr(resp.total_volume_24h) ?? listings.reduce((s, l) => s + (numOr(l.volume_24h) ?? 0), 0),
+    openInterestUsd: globalOi !== null ? globalOi / 2 : listOi ? listOi / 2 : null,
+    funding8h,
   };
 }

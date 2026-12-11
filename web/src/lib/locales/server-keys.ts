@@ -77,6 +77,8 @@ export const SERVER_KEYS: string[] = [
   'Ranking de exchanges CEX y DEX (CoinGecko · DefiLlama)',
   'Indexer público indexer.dydx.trade: límite por IP no publicado.',
   'Público por IP: 2.400 de peso/min (futuros).',
+  'API pública mainnet.zklighter.elliot.ai: límite por IP no publicado.',
+  'API de lectura pública: 10 req / 10 s por IP.',
   'Volumen spot BTC/USDT Binance',
   'Índice de miedo y codicia (0 a 100)',
 ];

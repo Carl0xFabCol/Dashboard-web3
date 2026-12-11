@@ -75,6 +75,11 @@ function respond(u: URL, body?: any): Response {
           'Hyperliquid',
           'Aster',
           'Lighter',
+          'edgeX',
+          'Variational Omni',
+          'Paradex',
+          'Extended',
+          'GRVT',
           'CME Group',
           'Deribit',
           'MEXC Futures',
@@ -652,6 +657,35 @@ function respond(u: URL, body?: any): Response {
       })),
     );
   }
+  if (h === 'mainnet.zklighter.elliot.ai') {
+    if (p.endsWith('/exchangeStats')) return json({ code: 200, daily_usd_volume: rnd(6e9, 9e9) });
+    return json({
+      code: 200,
+      order_book_details: (
+        [
+          ['BTC', 90000],
+          ['ETH', 3100],
+          ['SOL', 140],
+          ['HYPE', 40],
+        ] as const
+      ).map(([symbol, px], i) => ({
+        symbol,
+        last_trade_price: px,
+        daily_quote_token_volume: (3e9 / (i + 1)) * rnd(0.7, 1.3),
+        open_interest: 4e8 / (i + 1) / px,
+      })),
+    });
+  }
+  if (h === 'omni-client-api.prod.ap-northeast-1.variational.io')
+    return json({
+      total_volume_24h: String(rnd(1e9, 2e9)),
+      open_interest: String(rnd(8e8, 1.2e9)),
+      listings: ['BTC', 'ETH', 'SOL'].map((ticker) => ({
+        ticker,
+        volume_24h: String(rnd(1e8, 5e8)),
+        funding: { interval_seconds: 28800, last: { interval_rate: String(rnd(-0.0001, 0.0002)) } },
+      })),
+    });
   if (h === 'mempool.space')
     return json({ fastestFee: 6, halfHourFee: 4, hourFee: 3, economyFee: 2, minimumFee: 1 });
   if (h === 'api.etherscan.io')

@@ -618,8 +618,6 @@ export const EN: Record<string, string> = {
   'Datos directos de las APIs públicas de cada exchange. Spot: pares contra stablecoins. Perpetuos: contratos lineales. Funding en equivalente 8 h.':
     "Direct data from each exchange's public API. Spot: stablecoin pairs. Perpetuals: linear contracts. Funding as 8h equivalent.",
   'Funding {a}': 'Funding {a}',
-  '— = el exchange no ofrece ese mercado o su API pública no lo da en una sola llamada (OI de Binance y Aster). Hyperliquid y dYdX pagan funding cada hora; se multiplica por 8.':
-    "— = the exchange has no such market or its public API doesn't return it in a single call (Binance and Aster OI). Hyperliquid and dYdX pay funding hourly; it is multiplied by 8.",
   '{n} exchanges CEX y DEX': '{n} CEX and DEX exchanges',
   'CEX y DEX con perpetuos': 'CEX and DEX with perpetuals',
   'Exchanges centralizados (CEX) y descentralizados (DEX) lado a lado: volumen spot y de perpetuos, interés abierto y funding. Incluye Hyperliquid en detalle.':
@@ -630,4 +628,12 @@ export const EN: Record<string, string> = {
   'Indexer público indexer.dydx.trade: límite por IP no publicado.':
     'Public indexer indexer.dydx.trade: per-IP limit not published.',
   'Público por IP: 2.400 de peso/min (futuros).': 'Public per IP: 2,400 weight/min (futures).',
+  'Volumen e interés abierto de CoinGecko; sin funding':
+    'Volume and open interest from CoinGecko; no funding',
+  'Ver todos ({n})': 'Show all ({n})',
+  'Ordenados por volumen de perpetuos. Los marcados CG vienen del ranking de derivados de CoinGecko (sin funding ni spot). — = el exchange no ofrece ese mercado o su API pública no lo da en una sola llamada. Hyperliquid y dYdX pagan funding cada hora; se multiplica por 8.':
+    "Sorted by perpetuals volume. Rows marked CG come from CoinGecko's derivatives ranking (no funding or spot). — = the exchange has no such market or its public API doesn't return it in a single call. Hyperliquid and dYdX pay funding hourly; it is multiplied by 8.",
+  'API pública mainnet.zklighter.elliot.ai: límite por IP no publicado.':
+    'Public API mainnet.zklighter.elliot.ai: per-IP limit not published.',
+  'API de lectura pública: 10 req / 10 s por IP.': 'Public read API: 10 req / 10 s per IP.',
 };
