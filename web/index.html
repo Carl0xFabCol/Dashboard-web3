@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Chainboard</title>
+    <meta
+      name="description"
+      content="Chainboard: crypto market, derivatives and on-chain data in one dashboard."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f1b2d'/><rect x='5' y='9' width='14' height='14' rx='4' stroke='%23f2c14e' stroke-width='3' fill='none'/><rect x='13' y='9' width='14' height='14' rx='4' stroke='%237fd1c7' stroke-width='3' fill='none'/></svg>"
+    />
+  </head>
+  <body>
+    <script>
+      // Aplica el tema guardado antes de pintar para evitar un destello.
+      // Primera vez con tipos de diseño: arranca con el tema propio de "Corriente".
+      if (!localStorage.getItem('pulso-layout')) localStorage.setItem('pulso-theme', 'abisal');
+      document.documentElement.dataset.theme = localStorage.getItem('pulso-theme') || 'abisal';
+      var lang =
+        localStorage.getItem('chainboard-lang') ||
+        ((navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en');
+      document.documentElement.lang = lang;
+      document.documentElement.dataset.layout = localStorage.getItem('pulso-layout') || 'corriente';
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

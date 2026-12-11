@@ -1,0 +1,13 @@
+.env
+.env.*
+.data
+node_modules
+**/node_modules
+**/dist
+.agents
+capturas-v3
+capturas-v4
+*.zip
+.git
+capturas-v6
+capturas-v7

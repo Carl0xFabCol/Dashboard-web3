@@ -1,0 +1,13 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - '8787:8787'
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+    volumes:
+      - dashboard-data:/app/.data
+    restart: unless-stopped
+volumes:
+  dashboard-data:

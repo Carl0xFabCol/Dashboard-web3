@@ -1,0 +1,426 @@
+/*
+ * Diseño "Corriente" (skill Frontend Design).
+ * Una sola familia, Archivo, usada en dos anchos: condensada y pesada para los
+ * titulares y cifras grandes, normal para el texto. Sin tarjetas: bloques
+ * separados por aire y filetes finos. Lo memorable es el río del principio.
+ */
+[data-layout='corriente'] {
+  --cr-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --cr-hair: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+[data-layout='corriente'] body {
+  font-family: var(--cr-display);
+  font-feature-settings: normal;
+  background: var(--color-bg);
+}
+[data-layout='corriente'] .num {
+  font-family: var(--cr-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* ---- Barra superior */
+.cr-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px clamp(16px, 3vw, 40px);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--cr-hair);
+}
+.cr-top .live-badge {
+  margin-left: auto;
+}
+.cr-mark {
+  font-family: var(--cr-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+[data-layout='corriente'] .picker-btn {
+  background: transparent !important;
+  border: 1px solid var(--cr-hair);
+  border-radius: 999px;
+}
+[data-layout='corriente'] .picker-pop {
+  border-radius: 14px;
+  background: var(--color-panel) !important;
+}
+
+/* ---- Estructura: carril lateral + contenido */
+.cr-wrap {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 40px);
+}
+.cr-rail {
+  position: sticky;
+  top: 90px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 48px;
+}
+.cr-rail a {
+  position: relative;
+  padding: 6px 0 6px 14px;
+  font-size: 15px;
+  color: var(--color-ink-3);
+  transition: color 0.2s;
+}
+.cr-rail a:hover {
+  color: var(--color-ink);
+}
+.cr-rail a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.2s;
+}
+.cr-rail a[aria-current='true'] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.cr-rail a[aria-current='true']::before {
+  background: var(--color-accent);
+}
+.cr-main {
+  min-width: 0;
+  padding: 40px 0 64px;
+}
+
+/* ---- Hero: el río */
+.cr-hero {
+  scroll-margin-top: 90px;
+}
+.cr-hero h1 {
+  font-stretch: 62%;
+  font-weight: 850;
+  font-size: clamp(44px, 6.4vw, 96px);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  max-width: 17ch;
+  text-wrap: balance;
+}
+.cr-lede {
+  margin-top: 18px;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.river {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.river-lane {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 130px;
+  gap: 20px;
+  align-items: start;
+}
+.river-name span {
+  display: block;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.river-name small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--color-ink-3);
+}
+.river-track {
+  min-width: 0;
+}
+.river-track > .skeleton,
+.river-bar {
+  height: 44px;
+}
+.river-bar {
+  display: flex;
+  gap: 2px;
+  min-width: 24px;
+}
+.river-seg {
+  min-width: 3px;
+  flex-basis: 0;
+  transition: opacity 0.15s;
+}
+.river-seg:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.river-seg:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.river-seg:only-child {
+  border-radius: 4px;
+}
+.river-seg[data-dim] {
+  opacity: 0.35;
+}
+.river-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--color-ink-2);
+}
+.river-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.river-legend li[data-on] {
+  color: var(--color-ink);
+}
+.river-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.river-legend b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.river-total {
+  font-stretch: 70%;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 44px;
+  text-align: right;
+  white-space: nowrap;
+}
+.river-readout {
+  margin-left: 190px;
+  font-size: 13px;
+  color: var(--color-ink-3);
+  min-height: 1.4em;
+}
+
+.facts {
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--cr-hair);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+.facts p {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--color-ink-2);
+  max-width: 34ch;
+}
+.facts b {
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--color-ink);
+}
+.facts .up {
+  color: var(--color-good);
+}
+.facts .down {
+  color: var(--color-critical);
+}
+
+/* ---- Secciones */
+.cr-sec {
+  margin-top: 88px;
+  padding-top: 28px;
+  border-top: 1px solid var(--cr-hair);
+  scroll-margin-top: 80px;
+}
+.cr-sec > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 28px;
+  margin-bottom: 28px;
+}
+.cr-sec h2 {
+  font-stretch: 62%;
+  font-weight: 850;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.cr-sec > header p {
+  font-size: 15px;
+  color: var(--color-ink-3);
+  max-width: 52ch;
+}
+.cr-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 0;
+}
+.cr-pair > .ds {
+  grid-column: auto;
+}
+.cr-pair > .ds:nth-child(2) {
+  border-left: 1px solid var(--cr-hair);
+  padding-left: 36px;
+  margin-left: 36px;
+}
+/* A partir del tercer bloque (o si va solo), ocupa todo el ancho en una fila nueva */
+.cr-pair > .ds:nth-child(n + 3),
+.cr-pair > .ds:only-child {
+  grid-column: 1 / -1;
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--cr-hair);
+}
+.cr-pair > .ds:only-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Bloques de datos sin caja */
+[data-layout='corriente'] .ds {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+[data-layout='corriente'] .ds-head,
+[data-layout='corriente'] .ds-notices,
+[data-layout='corriente'] .ds-body,
+[data-layout='corriente'] .ds-foot {
+  padding-left: 0;
+  padding-right: 0;
+}
+[data-layout='corriente'] .ds-head {
+  padding-top: 0;
+}
+[data-layout='corriente'] .ds-icon {
+  display: none;
+}
+[data-layout='corriente'] .ds-title {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+[data-layout='corriente'] .ds-sub {
+  font-size: 13px;
+  color: var(--color-ink-3);
+  max-width: 70ch;
+}
+[data-layout='corriente'] .ds-stamp {
+  background: none !important;
+  padding: 0;
+}
+[data-layout='corriente'] .ds-refresh {
+  opacity: 1;
+}
+[data-layout='corriente'] .ds-foot {
+  border-color: var(--cr-hair) !important;
+}
+[data-layout='corriente'] .seg {
+  background: transparent;
+  border: 1px solid var(--cr-hair);
+  border-radius: 999px;
+}
+[data-layout='corriente'] .seg > [aria-selected='true'] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border-radius: 999px;
+}
+[data-layout='corriente'] .seg > button {
+  border-radius: 999px;
+}
+.cr-foot {
+  margin-top: 96px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cr-hair);
+}
+
+@media (max-width: 1279px) {
+  .cr-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-pair > .ds + .ds {
+    border-left: 0;
+    margin: 40px 0 0;
+    padding: 28px 0 0;
+    border-top: 1px solid var(--cr-hair);
+  }
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .cr-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-rail {
+    display: none;
+  }
+  .river-lane {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .river-name {
+    grid-column: 1 / -1;
+  }
+  .river-track {
+    grid-column: 1;
+  }
+  .river-readout {
+    margin-left: 0;
+  }
+  .cr-top .live-badge {
+    display: none;
+  }
+  .cr-top .controls {
+    margin-left: auto;
+  }
+}
+@media (max-width: 560px) {
+  .cr-top {
+    gap: 10px;
+  }
+  .cr-mark {
+    font-size: 24px;
+  }
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .river-total {
+    font-size: 24px;
+  }
+}
+
+/* Comparar: los paneles se leen como una sola tira vertical */
+[data-layout='corriente'] .cmp-phead h4 {
+  font-size: 15px;
+  font-weight: 650;
+}
+[data-layout='corriente'] .cmp-presets button[aria-pressed='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg);
+}

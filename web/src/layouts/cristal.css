@@ -1,0 +1,570 @@
+/*
+ * Diseño "Cristal" (skill Apple Design).
+ * Fuente del sistema con tracking según tamaño, materiales translúcidos que
+ * dejan ver el contenido, una sección cada vez con título grande, widgets
+ * que se pulsan con respuesta inmediata y animaciones de muelle interrumpibles.
+ */
+[data-layout='cristal'] {
+  --cs-font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI',
+    'Inter Variable', system-ui, sans-serif;
+  --cs-material: color-mix(in srgb, var(--color-panel) 72%, transparent);
+  --cs-sep: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --cs-fill: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  /* Muelle crítico aproximado con linear(): rápido al salir, se asienta sin rebote visible. */
+  --cs-spring: linear(0, 0.13 4%, 0.46 12%, 0.73 21%, 0.89 31%, 0.97 43%, 1.005 58%, 1.003 75%, 1);
+}
+[data-layout='cristal'] body {
+  font-family: var(--cs-font);
+  font-feature-settings: normal;
+  letter-spacing: -0.006em;
+  background: var(--color-bg);
+}
+[data-layout='cristal'] .num {
+  font-family: var(--cs-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.cs {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---- Barra lateral: material translúcido */
+.cs-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 12px;
+  background: var(--cs-material);
+  backdrop-filter: saturate(180%) blur(30px);
+  border-right: 1px solid var(--cs-sep);
+}
+.cs-app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cs-appicon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: #fff;
+  background: linear-gradient(
+    160deg,
+    var(--color-accent),
+    color-mix(in srgb, var(--color-accent) 60%, #000)
+  );
+}
+.cs-side nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cs-side nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--color-ink);
+  text-align: left;
+  transition:
+    background 0.15s,
+    transform 0.2s var(--cs-spring);
+}
+.cs-side nav button svg {
+  color: var(--color-accent);
+}
+.cs-side nav button:hover {
+  background: var(--cs-fill);
+}
+.cs-side nav button[aria-current='page'] {
+  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  font-weight: 500;
+}
+.cs-side nav button:active,
+.cs-tabs button:active {
+  transform: scale(0.97);
+}
+.cs-side-foot {
+  margin-top: auto;
+  padding: 0 8px;
+}
+
+/* ---- Barra de herramientas con efecto de borde al desplazarse */
+.cs-content {
+  min-width: 0;
+}
+.cs-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid transparent;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.cs-toolbar[data-scrolled] {
+  background: var(--cs-material);
+  backdrop-filter: saturate(180%) blur(30px);
+  border-bottom-color: var(--cs-sep);
+}
+.cs-toolbar-title {
+  margin-right: auto;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.2s,
+    transform 0.35s var(--cs-spring);
+}
+.cs-toolbar[data-scrolled] .cs-toolbar-title {
+  opacity: 1;
+  transform: none;
+}
+[data-layout='cristal'] .picker-btn {
+  background: var(--cs-fill) !important;
+  border-radius: 8px;
+  transition:
+    transform 0.2s var(--cs-spring),
+    background 0.15s;
+}
+[data-layout='cristal'] .picker-btn:active {
+  transform: scale(0.96);
+}
+/* Los menús crecen desde su botón con un muelle */
+[data-layout='cristal'] .picker-pop {
+  background: color-mix(in srgb, var(--color-panel-2) 82%, transparent) !important;
+  backdrop-filter: saturate(180%) blur(40px);
+  border-radius: 14px;
+  border: 1px solid var(--cs-sep);
+  transform-origin: top right;
+  animation: cs-pop 0.32s var(--cs-spring);
+}
+@keyframes cs-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/* ---- Página */
+.cs-page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 6px clamp(16px, 3vw, 40px) 56px;
+  animation: cs-page 0.4s var(--cs-spring);
+}
+@keyframes cs-page {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.cs-title {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+}
+.cs-desc {
+  margin: 4px 0 24px;
+  font-size: 15px;
+  color: var(--color-ink-2);
+  letter-spacing: -0.01em;
+}
+
+/* ---- Widgets */
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 168px;
+  grid-auto-flow: dense;
+  gap: 16px;
+}
+.cs-widget {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 18px;
+  text-align: left;
+  background: var(--color-panel);
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 0.5px var(--cs-sep) inset,
+    0 8px 24px -16px rgb(0 0 0 / 0.6);
+  transition:
+    transform 0.25s var(--cs-spring),
+    background 0.15s;
+  overflow: hidden;
+}
+.cs-widget:hover {
+  background: color-mix(in srgb, var(--color-panel) 92%, var(--color-ink));
+}
+.cs-widget:active {
+  transform: scale(0.97);
+}
+.cs-widget:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+.cs-m {
+  grid-column: span 2;
+}
+.cs-l {
+  grid-column: span 2;
+  grid-row: span 2;
+  border-radius: 26px;
+}
+.cs-s {
+  border-radius: 20px;
+}
+.cs-wtitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-2);
+  letter-spacing: -0.005em;
+}
+.cs-wbody {
+  flex: 1;
+  padding-top: 10px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.cs-big {
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.cs-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-ink-3);
+}
+.cs-dim {
+  color: var(--color-ink-3);
+}
+.cs-up {
+  color: var(--color-good);
+}
+.cs-down {
+  color: var(--color-critical);
+}
+.cs-split {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.cs-split .cs-big {
+  font-size: 24px;
+}
+.cs-prices {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding-top: 10px;
+}
+.cs-prices li {
+  display: grid;
+  grid-template-columns: 64px 1fr 72px;
+  text-align: right;
+  align-items: baseline;
+  padding: 7px 0;
+  font-size: 15px;
+  border-top: 0.5px solid var(--cs-sep);
+}
+.cs-prices li:first-child {
+  border-top: 0;
+}
+.cs-sym {
+  text-align: left;
+  font-weight: 600;
+}
+.cs-chg {
+  text-align: right;
+  font-size: 13px;
+}
+.cs-bars,
+.cs-venues {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* La lista de cadenas no debe pegarse al título del widget */
+.cs-bars {
+  margin-top: 8px;
+}
+.cs-bars li {
+  display: grid;
+  grid-template-columns: 110px 1fr 70px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.cs-bl {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-ink-2);
+}
+.cs-bt {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--cs-fill);
+  overflow: hidden;
+}
+.cs-bt i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--color-accent);
+}
+.cs-bv {
+  text-align: right;
+}
+.cs-venues {
+  gap: 4px;
+}
+.cs-venues li {
+  display: grid;
+  grid-template-columns: 1fr 80px 80px;
+  font-size: 13px;
+}
+.cs-venues li > span:not(:first-child) {
+  text-align: right;
+}
+.cs-venues li span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cs-venues i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.cs-venues-h {
+  font-size: 11.5px !important;
+  color: var(--color-ink-3);
+}
+.cs-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.cs-gauge {
+  display: flex;
+  justify-content: center;
+}
+.cs-gauge svg {
+  max-width: 150px;
+}
+
+/* ---- Secciones: tarjetas con radio de widget */
+.cs-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.cs-cards > .ds {
+  grid-column: auto;
+}
+[data-layout='cristal'] .ds {
+  background: var(--color-panel);
+  border: 0;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 0.5px var(--cs-sep) inset,
+    0 10px 30px -20px rgb(0 0 0 / 0.7);
+  backdrop-filter: none;
+}
+[data-layout='cristal'] .ds-icon {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+[data-layout='cristal'] .ds-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+[data-layout='cristal'] .ds-sub {
+  font-size: 13px;
+  letter-spacing: -0.005em;
+}
+[data-layout='cristal'] .ds-foot {
+  border-color: var(--cs-sep) !important;
+}
+[data-layout='cristal'] .seg {
+  background: var(--cs-fill);
+  border-radius: 9px;
+  padding: 2px;
+}
+[data-layout='cristal'] .seg > [aria-selected='true'] {
+  background: color-mix(in srgb, var(--color-ink) 22%, transparent);
+  border-radius: 7px;
+}
+[data-layout='cristal'] .banner {
+  border-radius: 12px;
+}
+.cs-foot {
+  margin-top: 40px;
+  text-align: center;
+}
+
+/* ---- Barra de pestañas (pantallas pequeñas) */
+.cs-tabs {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .cs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .cs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-side {
+    display: none;
+  }
+  .cs-page {
+    padding-bottom: 110px;
+  }
+  .toasts {
+    bottom: 84px;
+  }
+  .cs-tabs {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    display: flex;
+    overflow-x: auto;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--cs-material);
+    backdrop-filter: saturate(180%) blur(30px);
+    border-top: 1px solid var(--cs-sep);
+  }
+  .cs-tabs button {
+    flex: 1 0 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    font-size: 10px;
+    color: var(--color-ink-3);
+    transition: transform 0.2s var(--cs-spring);
+  }
+  .cs-tabs button[aria-current='page'] {
+    color: var(--color-accent);
+  }
+}
+@media (max-width: 520px) {
+  .cs-grid {
+    grid-auto-rows: 132px;
+    gap: 12px;
+  }
+  .cs-l {
+    grid-row: span 3;
+  }
+  .cs-big {
+    font-size: 22px;
+  }
+  .cs-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .cs-split .cs-big {
+    font-size: 18px;
+  }
+  .cs-split .cs-sub {
+    display: none;
+  }
+}
+
+/* ---- Preferencias de accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .cs-page,
+  [data-layout='cristal'] .picker-pop {
+    animation: none;
+  }
+  .cs-widget,
+  .cs-side nav button,
+  .cs-toolbar-title {
+    transition: none;
+  }
+  .cs-widget:active,
+  .cs-side nav button:active {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cs-side,
+  .cs-toolbar[data-scrolled],
+  .cs-tabs,
+  [data-layout='cristal'] .picker-pop {
+    background: var(--color-panel) !important;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  [data-layout='cristal'] {
+    --cs-sep: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  }
+  .cs-widget,
+  [data-layout='cristal'] .ds {
+    box-shadow: 0 0 0 1px var(--cs-sep) inset;
+  }
+}
+
+/* Comparar: chips y combinaciones con el aspecto de controles del sistema */
+[data-layout='cristal'] .cmp-presets button,
+[data-layout='cristal'] .cmp-chip {
+  border: 0;
+  background: var(--cs-fill);
+  border-radius: 8px;
+  transition:
+    transform 0.2s var(--cs-spring),
+    background 0.15s;
+}
+[data-layout='cristal'] .cmp-presets button:active,
+[data-layout='cristal'] .cmp-chip:active {
+  transform: scale(0.96);
+}
+[data-layout='cristal'] .cmp-presets button[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: #fff;
+}
+[data-layout='cristal'] .cmp-chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+[data-layout='cristal'] .cmp-picker {
+  border-color: var(--cs-sep);
+}
