@@ -47,7 +47,6 @@ export const EN: Record<string, string> = {
   'Barra lateral translúcida, widgets y una sección cada vez.':
     'Translucent sidebar, widgets and one section at a time.',
   'Base 100': 'Base 100',
-  'Binance, Bybit, OKX y Hyperliquid': 'Binance, Bybit, OKX and Hyperliquid',
   Bloque: 'Block',
   'Bordes y separadores.': 'Borders and dividers.',
   'Borrar mi cuenta': 'Delete my account',
@@ -117,7 +116,6 @@ export const EN: Record<string, string> = {
   'Crear cuenta': 'Create account',
   Cristal: 'Glass',
   Crítico: 'Critical',
-  'Cuatro exchanges': 'Four exchanges',
   Cuenta: 'Account',
   'Cuota mes': 'Monthly quota',
   Cómodo: 'Comfortable',
@@ -276,7 +274,6 @@ export const EN: Record<string, string> = {
   'Históricos para comparar (precio, funding, flujos, volumen, on-chain)':
     'History to compare (price, funding, flows, volume, on-chain)',
   Hoy: 'Today',
-  'HyperCore, HyperEVM y la L2 Elysium.': 'HyperCore, HyperEVM and the Elysium L2.',
   'HyperEVM y Elysium': 'HyperEVM and Elysium',
   Hyperliquid: 'Hyperliquid',
   'Hyperliquid (HyperCore)': 'Hyperliquid (HyperCore)',
@@ -303,7 +300,6 @@ export const EN: Record<string, string> = {
   'Lienzo de la aplicación.': 'App canvas.',
   Llamadas: 'Calls',
   'Lo más importante de un vistazo.': 'The essentials at a glance.',
-  'Los mismos cuatro exchanges': 'The same four exchanges',
   'Los protocolos con más actividad, por comisiones que pagan sus usuarios en 24 h. Ordena por otra métrica pulsando su columna (DefiLlama).':
     'The most active protocols, by fees their users paid in 24h. Click a column to sort by another metric (DefiLlama).',
   'Los usuarios activos por protocolo no tienen fuente gratuita (DefiLlama los da solo en su plan de pago).':
@@ -451,8 +447,6 @@ export const EN: Record<string, string> = {
   Spot: 'Spot',
   'Spot 24 h': 'Spot 24h',
   'Spot más negociado': 'Most traded spot',
-  'Spot y futuros directos (Binance · Bybit · OKX · Hyperliquid)':
-    'Direct spot and futures (Binance · Bybit · OKX · Hyperliquid)',
   Stablecoins: 'Stablecoins',
   'Stablecoins en circulación': 'Stablecoins in circulation',
   'Stablecoins en circulación (USD)': 'Stablecoins in circulation (USD)',
@@ -529,7 +523,6 @@ export const EN: Record<string, string> = {
     "Volume traded in the last 24 hours. Each lane's length is its volume; each segment is an exchange or a blockchain.",
   'Volumen perpetuo BTC/USDT Binance': 'BTC/USDT perp volume Binance',
   'Volumen perps 24 h': 'Perps volume 24h',
-  'Volumen por exchange (CoinGecko)': 'Volume by exchange (CoinGecko)',
   'Volumen spot 24 h': 'Spot volume 24h',
   'Volumen spot BTC/USDT Binance': 'BTC/USDT spot volume Binance',
   'Volumen spot y de futuros, interés abierto y funding por exchange.':
@@ -603,4 +596,38 @@ export const EN: Record<string, string> = {
   'Último éxito': 'Last success',
   'Últimos 30 días': 'Last 30 days',
   'Δ 1 d': 'Δ 1d',
+  'Tipo de exchange': 'Exchange type',
+  Todos: 'All',
+  'Centralizados (CEX)': 'Centralized (CEX)',
+  'Descentralizados (DEX)': 'Decentralized (DEX)',
+  'Sin datos suficientes': 'Not enough data',
+  'DEX = {x} del total': 'DEX = {x} of total',
+  'CEX frente a DEX': 'CEX vs DEX',
+  'Qué parte del volumen y del interés abierto se mueve ya en exchanges descentralizados.':
+    'How much of the volume and open interest already happens on decentralized exchanges.',
+  'CEX: CoinGecko. DEX: DefiLlama (todas las cadenas).':
+    'CEX: CoinGecko. DEX: DefiLlama (all chains).',
+  'CoinGecko, 100 mayores exchanges de derivados.': 'CoinGecko, top 100 derivatives exchanges.',
+  'CEX: CoinGecko. DEX: DefiLlama.': 'CEX: CoinGecko. DEX: DefiLlama.',
+  'Ranking de exchanges CEX y DEX': 'CEX and DEX exchange ranking',
+  'Volumen 24 h e interés abierto en USD. CEX según CoinGecko; DEX de spot e interés abierto según DefiLlama.':
+    '24h volume and open interest in USD. CEX from CoinGecko; DEX spot and open interest from DefiLlama.',
+  Medida: 'Metric',
+  Perpetuos: 'Perpetuals',
+  'Comparador de exchanges: CEX vs DEX': 'Exchange comparison: CEX vs DEX',
+  'Datos directos de las APIs públicas de cada exchange. Spot: pares contra stablecoins. Perpetuos: contratos lineales. Funding en equivalente 8 h.':
+    "Direct data from each exchange's public API. Spot: stablecoin pairs. Perpetuals: linear contracts. Funding as 8h equivalent.",
+  'Funding {a}': 'Funding {a}',
+  '— = el exchange no ofrece ese mercado o su API pública no lo da en una sola llamada (OI de Binance y Aster). Hyperliquid y dYdX pagan funding cada hora; se multiplica por 8.':
+    "— = the exchange has no such market or its public API doesn't return it in a single call (Binance and Aster OI). Hyperliquid and dYdX pay funding hourly; it is multiplied by 8.",
+  '{n} exchanges CEX y DEX': '{n} CEX and DEX exchanges',
+  'CEX y DEX con perpetuos': 'CEX and DEX with perpetuals',
+  'Exchanges centralizados (CEX) y descentralizados (DEX) lado a lado: volumen spot y de perpetuos, interés abierto y funding. Incluye Hyperliquid en detalle.':
+    'Centralized (CEX) and decentralized (DEX) exchanges side by side: spot and perpetual volume, open interest and funding. Includes Hyperliquid in detail.',
+  'Spot y perpetuos directos de CEX y DEX': 'Direct spot and perpetuals from CEX and DEX',
+  'Ranking de exchanges CEX y DEX (CoinGecko · DefiLlama)':
+    'CEX and DEX exchange ranking (CoinGecko · DefiLlama)',
+  'Indexer público indexer.dydx.trade: límite por IP no publicado.':
+    'Public indexer indexer.dydx.trade: per-IP limit not published.',
+  'Público por IP: 2.400 de peso/min (futuros).': 'Public per IP: 2,400 weight/min (futures).',
 };

@@ -73,6 +73,8 @@ function respond(u: URL, body?: any): Response {
           'Bitget Futures',
           'Gate Futures',
           'Hyperliquid',
+          'Aster',
+          'Lighter',
           'CME Group',
           'Deribit',
           'MEXC Futures',
@@ -295,12 +297,52 @@ function respond(u: URL, body?: any): Response {
           change_7d: rnd(-12, 12),
         })),
       );
-    if (p === '/overview/dexs' && u.searchParams.get('excludeTotalDataChart') === 'true')
-      return json({
-        protocols: MOCK_PROTOCOLS.filter(([, c]) => c === 'Dexs').map(([name, , fees]) => ({
+    if (p === '/overview/dexs' && u.searchParams.get('excludeTotalDataChart') === 'true') {
+      const protocols = [
+        ...MOCK_PROTOCOLS.filter(([, c]) => c === 'Dexs').map(([name, , fees]) => ({
           defillamaId: String(MOCK_PROTOCOLS.findIndex(([n]) => n === name) + 1),
           name,
+          displayName: name,
           total24h: fees * rnd(250, 400),
+          change_1d: rnd(-20, 20),
+        })),
+        // Versiones de un mismo protocolo: el servidor las agrupa por parentProtocol.
+        ...[
+          'Aerodrome Slipstream',
+          'Aerodrome V1',
+          'Hyperliquid Spot Orderbook',
+          'Orca',
+          'Meteora DLMM',
+        ].map((name, i) => ({
+          defillamaId: `x${i}`,
+          name,
+          displayName: name,
+          parentProtocol: name.startsWith('Aerodrome') ? 'parent#aerodrome' : undefined,
+          total24h: (9e8 / (i + 1)) * rnd(0.7, 1.3),
+          change_1d: rnd(-20, 20),
+        })),
+      ];
+      return json({
+        total24h: protocols.reduce((a, x) => a + x.total24h, 0) * 1.25,
+        protocols,
+      });
+    }
+    if (p === '/overview/open-interest')
+      return json({
+        protocols: [
+          ['Hyperliquid Perps', 1.5e10],
+          ['Aster Perps', 3.1e9],
+          ['Lighter', 1.6e9],
+          ['edgeX', 9e8],
+          ['Jupiter Perpetual Exchange', 7e8],
+          ['GMX V2 Perps', 4.2e8],
+          ['dYdX V4', 2.4e8],
+          ['Drift Trade', 2.1e8],
+        ].map(([name, v]) => ({
+          name,
+          displayName: name,
+          total24h: (v as number) * rnd(0.9, 1.1),
+          change_1d: rnd(-8, 8),
         })),
       });
     if (p === '/overview/dexs')
@@ -572,6 +614,43 @@ function respond(u: URL, body?: any): Response {
         netFlowUsdM: Math.round(rnd(-scale, scale * 1.3) * 10) / 10,
       })),
     });
+  }
+  if (h === 'indexer.dydx.trade') {
+    const m: Record<string, any> = {};
+    (
+      [
+        ['BTC', 90000, 1.2e8],
+        ['ETH', 3100, 6e7],
+        ['SOL', 140, 3e7],
+        ['DOGE', 0.3, 8e6],
+        ['LINK', 20, 5e6],
+      ] as const
+    ).forEach(([a, px, vol]) => {
+      m[`${a}-USD`] = {
+        ticker: `${a}-USD`,
+        status: 'ACTIVE',
+        oraclePrice: String(px * rnd(0.98, 1.02)),
+        volume24H: String(vol * rnd(0.7, 1.3)),
+        openInterest: String((vol * 0.8) / px),
+        nextFundingRate: String(rnd(-0.00001, 0.00002)),
+        priceChange24H: String(px * rnd(-0.04, 0.04)),
+      };
+    });
+    return json({ markets: m });
+  }
+  if (h === 'fapi.asterdex.com') {
+    const syms = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'ASTERUSDT', 'BNBUSDT', 'XRPUSDT'];
+    if (p.endsWith('/premiumIndex'))
+      return json(
+        syms.map((symbol) => ({ symbol, lastFundingRate: String(rnd(-0.0001, 0.0002)) })),
+      );
+    return json(
+      syms.map((symbol, i) => ({
+        symbol,
+        quoteVolume: String((2.5e9 / (i + 1)) * rnd(0.7, 1.3)),
+        priceChangePercent: String(rnd(-6, 6)),
+      })),
+    );
   }
   if (h === 'mempool.space')
     return json({ fastestFee: 6, halfHourFee: 4, hourFee: 3, economyFee: 2, minimumFee: 1 });

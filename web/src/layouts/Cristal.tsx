@@ -87,7 +87,7 @@ function Overview({ go }: { go: (p: string) => void }) {
       </Widget>
       <Widget size="s" title={t('Spot 24 h')} to="exchanges" go={go}>
         <Big>{usd(s.spotTotal)}</Big>
-        <Sub>{t('Cuatro exchanges')}</Sub>
+        <Sub>{t('{n} exchanges CEX y DEX', { n: s.venues?.venues.length ?? 0 })}</Sub>
       </Widget>
       <Widget size="s" title={t('Futuros 24 h')} to="exchanges" go={go}>
         <Big>{usd(s.futuresTotal)}</Big>
@@ -131,7 +131,7 @@ function Overview({ go }: { go: (p: string) => void }) {
         </ul>
       </Widget>
 
-      <Widget size="m" title={t('Hyperliquid')} to="hyperliquid" go={go}>
+      <Widget size="m" title={t('Hyperliquid')} to="exchanges" go={go}>
         <div className="cs-split">
           <div>
             <Big>{usd(s.hl?.hype.price ?? null, { compact: false })}</Big>

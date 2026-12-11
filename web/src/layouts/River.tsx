@@ -55,7 +55,10 @@ export function River() {
     {
       id: 'spot',
       name: t('Spot'),
-      note: t('Binance, Bybit, OKX y Hyperliquid'),
+      note: venues
+        .filter((v) => (v.spotVolumeUsd ?? 0) > 0)
+        .map((v) => v.venue)
+        .join(', '),
       segs: clean(
         venues.map((v) => ({ name: v.venue, value: v.spotVolumeUsd, color: colorFor(v.venue) })),
       ),
@@ -64,7 +67,7 @@ export function River() {
     {
       id: 'futuros',
       name: t('Futuros perpetuos'),
-      note: t('Los mismos cuatro exchanges'),
+      note: t('CEX y DEX con perpetuos'),
       segs: clean(
         venues.map((v) => ({ name: v.venue, value: v.futuresVolumeUsd, color: colorFor(v.venue) })),
       ),
