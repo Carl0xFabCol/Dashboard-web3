@@ -1,1 +1,1 @@
-npm run typecheck && npm test
+npm run -s typecheck && npm run -s test -w server -- --reporter=dot && npm run -s test -w web -- --reporter=dot
