@@ -72,7 +72,7 @@ Endpoints: `GET /api/health`, `GET /api/datasets/:id`, `POST /api/datasets/:id/r
 
 ## Automatización
 
-- `npm run ci`: lint + formato + tipos + tests + build (lo mismo que GitHub Actions).
+- `npm run ci`: lint + formato + tipos + tests + build (lo mismo que GitHub Actions). `npm run ci:quiet` hace lo mismo con salida mínima.
 - Hooks de git (husky): lint-staged al hacer commit, tipos y tests al hacer push.
 - GitHub Actions: CI en cada push/PR y comprobación diaria de las APIs reales (`api-health.yml`).
 - Dependabot: actualizaciones semanales de dependencias.
@@ -82,5 +82,5 @@ Endpoints: `GET /api/health`, `GET /api/datasets/:id`, `POST /api/datasets/:id/r
 
 1. Regístrala en `server/src/providers/registry.ts` (límites, clave).
 2. Crea o amplía un dataset en `server/src/datasets/` usando `ctx.http.json('<id>', url)` y `ctx.collect` para fuentes parciales.
-3. Añade su respuesta simulada en `server/src/mock/fetch.ts` y un test del parser.
+3. Añade su respuesta simulada en el archivo de su grupo en `server/src/mock/` y un test del parser.
 4. Píntala con `DatasetCard` en `web/src/components/Sections.tsx`.
