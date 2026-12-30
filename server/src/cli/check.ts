@@ -2,10 +2,12 @@
  * npm run check:apis
  * Ejecuta una vez cada dataset contra las APIs reales y muestra una tabla con
  * el estado y la latencia de cada proveedor. Útil tras configurar las claves.
+ * Termina con error si alguna API falla; las que no se pueden comprobar desde aquí solo avisan.
  */
 import { loadConfig } from '../config.js';
 import { buildApp } from '../app.js';
 import { DATASETS } from '../datasets/index.js';
+import { verdict } from './verdict.js';
 
 const cfg = { ...loadConfig(), LOG_LEVEL: 'silent' as const };
 const { scheduler, metrics } = buildApp({ cfg, datasets: DATASETS });
@@ -41,5 +43,20 @@ const rows = metrics.snapshot().map((p) => ({
         : `falta (${p.keyMode})`,
 }));
 console.table(rows);
-const bad = scheduler.list().filter((d) => ids.includes(d.id) && d.status === 'error').length;
-process.exit(bad ? 1 : 0);
+const checked = scheduler.list().filter((d) => ids.includes(d.id));
+const skipped = checked.filter((d) => verdict(d) === 'skipped');
+const failed = checked.filter((d) => verdict(d) === 'failed');
+
+if (skipped.length) {
+  console.log('\nSin comprobar (falta la clave o la API bloquea esta conexión):');
+  for (const d of skipped) {
+    console.log(`  - ${d.title}`);
+    // En GitHub Actions, además, sale como aviso en el resumen del job.
+    if (process.env.GITHUB_ACTIONS) console.log(`::warning title=API sin comprobar::${d.title}`);
+  }
+}
+if (failed.length) {
+  console.log('\nFallan:');
+  for (const d of failed) console.log(`  - ${d.title}`);
+}
+process.exit(failed.length ? 1 : 0);

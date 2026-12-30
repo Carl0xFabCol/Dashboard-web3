@@ -1,86 +1,93 @@
 # Chainboard
 
-Dashboard (español e inglés) en tiempo real de criptomercados con **APIs gratuitas**: volumen spot y de futuros por exchange (incluido Hyperliquid),
-depósitos y retiradas de exchanges, volumen on-chain y DEX por blockchain, contratos desplegados por
-blockchain, actividad de L2, sentimiento y comisiones. Un panel lateral muestra **siempre** el estado,
-la latencia, la tasa de éxito y el consumo de cuota de cada API, y cada widget gestiona sus propios errores.
+[Español](README.es.md)
 
-## Puesta en marcha (3 comandos)
+A real-time crypto market dashboard, in Spanish and English, built on **free APIs**: spot and futures volume by exchange (Hyperliquid included),
+exchange deposits and withdrawals, on-chain and DEX volume by blockchain, contracts deployed by blockchain, L2 activity, sentiment and fees.
+A side panel **always** shows the status, latency, success rate and quota use of each API, and each widget handles its own errors.
 
-Requisitos: **Node.js 20 o superior** (recomendado 22).
+## Getting started (3 commands)
+
+Requirements: **Node.js 20 or later** (22 recommended).
 
 ```bash
-npm run setup        # crea .env desde .env.example e instala dependencias
-npm run dev          # servidor (http://127.0.0.1:8787) + web (http://localhost:5173)
-npm run check:apis   # prueba todas las APIs reales y muestra una tabla de estado
+npm run setup        # creates .env from .env.example and installs dependencies
+npm run dev          # server (http://127.0.0.1:8787) + web (http://localhost:5173)
+npm run check:apis   # tests every real API and prints a status table
 ```
 
-Sin red o para desarrollar la interfaz: `npm run dev:mock` usa datos **simulados** (lo indica un aviso en pantalla).
+With no network, or to work on the interface, `npm run dev:mock` uses **simulated** data (a notice on screen says so).
 
-## Claves API
+## API keys
 
-Todas son gratuitas. El dashboard funciona sin ninguna, pero con menos datos o más lento.
+All of them are free. The dashboard works without any, but with less data or more slowly.
 
-| Variable en `.env`       | Importancia | Qué activa                                                                                      | Dónde conseguirla                                                                                               |
-| ------------------------ | ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `COINGECKO_DEMO_API_KEY` | Recomendada | Ranking de exchanges spot/derivados, precios, capitalización. Sin clave: ~5 req/min compartidas | Cuenta Demo en <https://www.coingecko.com/en/api/pricing> → <https://www.coingecko.com/en/developers/dashboard> |
-| `ETHERSCAN_API_KEY`      | Opcional    | Gas de Ethereum                                                                                 | <https://etherscan.io/register> → <https://etherscan.io/myapikey>                                               |
-| `BLOCKSCOUT_API_KEY`     | Opcional    | Límites más altos en contratos desplegados                                                      | <https://dev.blockscout.com>                                                                                    |
+| Variable in `.env`       | Importance  | What it enables                                                                              | Where to get it                                                                                                  |
+| ------------------------ | ----------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `COINGECKO_DEMO_API_KEY` | Recommended | Spot/derivatives exchange ranking, prices, market cap. Without a key: ~5 shared requests/min | Demo account at <https://www.coingecko.com/en/api/pricing> → <https://www.coingecko.com/en/developers/dashboard> |
+| `ETHERSCAN_API_KEY`      | Optional    | Ethereum gas                                                                                 | <https://etherscan.io/register> → <https://etherscan.io/myapikey>                                                |
+| `BLOCKSCOUT_API_KEY`     | Optional    | Deployed contracts. Without a key, Blockscout may block the requests                         | <https://dev.blockscout.com>                                                                                     |
+| `ETF_API_KEY`            | Optional    | Spot ETF flows                                                                               | <https://cryptoetf.today/en/console/keys?create=1>                                                               |
 
-`npm run check:keys` te dice qué claves tienes configuradas sin mostrarlas.
+`npm run check:keys` tells you which keys are set without showing them.
 
-## Fuentes de datos
+## Data sources
 
-| Dato                                                                    | API                                                                         | Clave         |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------- |
-| Volumen spot/futuros, OI, funding                                       | Binance, Bybit, OKX, Hyperliquid (públicas)                                 | No            |
-| Hyperliquid: mercados perps/spot, HYPE                                  | api.hyperliquid.xyz/info                                                    | No            |
-| HyperEVM y Elysium: bloques, tx/s, gas, contratos desplegados (muestra) | RPC públicos (rpc.hyperliquid.xyz/evm, rpc.elysium.kinetiq.xyz) + DefiLlama | No            |
-| Ranking de exchanges spot y derivados                                   | CoinGecko                                                                   | Demo (gratis) |
-| Depósitos/retiradas de exchanges BTC/ETH                                | Coin Metrics Community                                                      | No            |
-| Volumen transferido on-chain BTC/ETH                                    | Coin Metrics Community                                                      | No            |
-| Volumen DEX y TVL por blockchain                                        | DefiLlama                                                                   | No            |
-| Contratos desplegados por blockchain                                    | Blockscout (Ethereum, Base, OP, Arbitrum, Polygon, Gnosis, Scroll, zkSync)  | Opcional      |
-| Actividad de L2                                                         | growthepie                                                                  | No            |
-| Fear & Greed                                                            | alternative.me                                                              | No            |
-| Comisiones BTC / gas ETH                                                | mempool.space / Etherscan                                                   | No / Gratis   |
+| Data                                                                 | API                                                                        | Key         |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------- |
+| Spot/futures volume, open interest, funding                          | Binance, Bybit, OKX, Hyperliquid (public)                                  | No          |
+| Hyperliquid: perp/spot markets, HYPE                                 | api.hyperliquid.xyz/info                                                   | No          |
+| HyperEVM and Elysium: blocks, tx/s, gas, deployed contracts (sample) | Public RPCs (rpc.hyperliquid.xyz/evm, rpc.elysium.kinetiq.xyz) + DefiLlama | No          |
+| Spot and derivatives exchange ranking                                | CoinGecko                                                                  | Demo (free) |
+| BTC/ETH exchange deposits and withdrawals                            | Coin Metrics Community                                                     | No          |
+| BTC/ETH on-chain transfer volume                                     | Coin Metrics Community                                                     | No          |
+| DEX volume and TVL by blockchain                                     | DefiLlama                                                                  | No          |
+| Contracts deployed by blockchain                                     | Blockscout (Ethereum, OP, Arbitrum, Gnosis, Scroll, zkSync)                | Optional    |
+| L2 activity                                                          | growthepie                                                                 | No          |
+| Spot ETF flows                                                       | cryptoetf.today                                                            | Free        |
+| Fear & Greed                                                         | alternative.me                                                             | No          |
+| BTC fees / ETH gas                                                   | mempool.space / Etherscan                                                  | No / Free   |
 
-Base y Polygon no están en contratos: con la clave gratuita Blockscout exige plan de pago para esas cadenas y su explorador público bloquea las consultas automáticas. zkSync Era se consulta en su explorador público sin clave.
+Contracts leave out Base and Polygon: with a free key, Blockscout asks for a paid plan on those chains, and its public explorer blocks automated requests. zkSync Era is read from its public explorer, without a key.
 
-Descartadas por no tener plan gratuito con API (dic. 2026): Coinglass, CryptoQuant (flujos), Glassnode, Dune, Arkham.
+Ruled out for having no free plan with an API (Dec 2026): Coinglass, CryptoQuant (flows), Glassnode, Dune, Arkham.
 
-## Temas
+## Themes
 
-Cinco temas de color (Neón, Medianoche, Aurora, Synthwave y Claro) en el selector de la barra superior. Se guarda en el navegador. Los colores de las series usan paletas validadas para daltonismo en fondo oscuro y claro.
+Five color themes (Neon, Midnight, Aurora, Synthwave and Light) in the selector of the top bar. The choice is saved in the browser. Series colors use palettes checked for color blindness on dark and light backgrounds.
 
-## Arquitectura
+## Architecture
 
 ```
 server/  Fastify + TypeScript
-  core/http.ts         cliente HTTP: timeouts, reintentos con backoff, throttling por API, métricas
-  core/metrics.ts      estado de cada API (latencia p50/p95, éxito, cuota mensual, errores)
-  core/datasets.ts     planificador: refresco periódico, datos parciales, "últimos datos válidos"
-  datasets/*.ts        un dataset por bloque del dashboard
-  providers/registry.ts  catálogo de APIs, límites y claves
+  core/http.ts         HTTP client: timeouts, retries with backoff, throttling per API, metrics
+  core/metrics.ts      status of each API (p50/p95 latency, success, monthly quota, errors)
+  core/datasets.ts     scheduler: periodic refresh, partial data, "last valid data"
+  datasets/*.ts        one dataset per dashboard block
+  providers/registry.ts  catalog of APIs, limits and keys
 web/     React + Vite + Tailwind + Recharts
 ```
 
-El navegador nunca llama a las APIs externas: el servidor cachea los datos, respeta los límites, oculta
-las claves y envía el estado de las APIs en tiempo real por Server-Sent Events (`/api/stream`).
+The browser never calls the external APIs: the server caches the data, respects the limits, hides
+the keys and sends the status of the APIs in real time over Server-Sent Events (`/api/stream`).
 
 Endpoints: `GET /api/health`, `GET /api/datasets/:id`, `POST /api/datasets/:id/refresh`, `GET /api/events`.
 
-## Automatización
+## Automation
 
-- `npm run ci`: lint + formato + tipos + tests + build (lo mismo que GitHub Actions). `npm run ci:quiet` hace lo mismo con salida mínima.
-- Hooks de git (husky): lint-staged al hacer commit, tipos y tests al hacer push.
-- GitHub Actions: CI en cada push/PR y comprobación diaria de las APIs reales (`api-health.yml`).
-- Dependabot: actualizaciones semanales de dependencias.
-- Docker: `docker compose up -d --build` sirve todo en <http://localhost:8787>.
+- `npm run ci`: lint + format + types + tests + build (the same as GitHub Actions). `npm run ci:quiet` does the same with minimal output.
+- Git hooks (husky): lint-staged on commit, types and tests on push.
+- GitHub Actions: CI on every pull request and push to `master`, and a daily check of the real APIs (`api-health.yml`). APIs that block GitHub's servers, or whose key is missing, show up as a warning instead of a failure.
+- Dependabot: weekly dependency updates.
+- Docker: `docker compose up -d --build` serves everything at <http://localhost:8787>.
 
-## Añadir una API nueva
+## Adding a new API
 
-1. Regístrala en `server/src/providers/registry.ts` (límites, clave).
-2. Crea o amplía un dataset en `server/src/datasets/` usando `ctx.http.json('<id>', url)` y `ctx.collect` para fuentes parciales.
-3. Añade su respuesta simulada en el archivo de su grupo en `server/src/mock/` y un test del parser.
-4. Píntala con `DatasetCard` en `web/src/components/Sections.tsx`.
+1. Register it in `server/src/providers/registry.ts` (limits, key).
+2. Create or extend a dataset in `server/src/datasets/`, using `ctx.http.json('<id>', url)`, and `ctx.collect` for partial sources.
+3. Add its simulated response to the file of its group in `server/src/mock/`, and a test of the parser.
+4. Draw it with `DatasetCard` in `web/src/components/Sections.tsx`.
+
+## License
+
+[MIT](LICENSE)
