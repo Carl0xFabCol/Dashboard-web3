@@ -1,5 +1,6 @@
 # Comprueba cada día que las APIs externas siguen respondiendo con el formato esperado.
 # Si alguna API cambia o desaparece, el job falla y GitHub te avisa por email.
+# Las que bloquean los servidores de GitHub o no tienen clave salen como aviso, sin comprobar.
 name: API health
 
 on:
@@ -23,3 +24,4 @@ jobs:
           COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
           BLOCKSCOUT_API_KEY: ${{ secrets.BLOCKSCOUT_API_KEY }}
+          ETF_API_KEY: ${{ secrets.ETF_API_KEY }}
